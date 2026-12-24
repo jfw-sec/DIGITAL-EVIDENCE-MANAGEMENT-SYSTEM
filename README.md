@@ -1,163 +1,350 @@
 # Digital Evidence Management System (DEMS)
+# Primary FUll-Stack Developer | University Group Project
 
-**A secure, structured platform for managing digital evidence throughout the forensic investigation lifecycle.**
+A Digital Evidence Management System designed to support the secure collection, registration, storage, examination, management and presentation of digital evidence in law enforcement and corporate investigations.
+
+The system combines a Python-based backend, Streamlit user interface, SQLite database, cryptographic hashing and blockchain technology to improve evidence integrity, accountability and chain-of-custody traceability.
+
+---
+
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Key Features](#key-features)
+3. [System Architecture](#system-architecture)
+4. [Technology Stack](#technology-stack)
+5. [User Roles](#user-roles)
+6. [Evidence Management Workflow](#evidence-management-workflow)
+7. [Blockchain Integration](#blockchain-integration)
+8. [Security and Integrity](#security-and-integrity)
+9. [Project Structure](#project-structure)
+10. [Installation and Setup](#installation-and-setup)
+11. [Running the Application](#running-the-application)
+12. [Testing and Demonstration](#testing-and-demonstration)
+13. [Current Limitations](#current-limitations)
+14. [Future Improvements](#future-improvements)
+
+---
 
 ## Overview
 
-The Digital Evidence Management System (DEMS) is a digital evidence management platform designed to support the collection, registration, preservation, examination, documentation and presentation of digital evidence.
+The Digital Evidence Management System (DEMS) provides a centralized platform for managing digital evidence throughout an investigation lifecycle.
 
-The system provides a structured workflow connecting investigators, forensic examiners and prosecutors, helping maintain accountability and traceability throughout the handling of digital evidence.
+Digital evidence requires careful handling because unauthorized modification, loss of files or inadequate documentation can compromise its reliability and admissibility.
 
-It incorporates cryptographic hashing, chain-of-custody records, forensic examination documentation, report versioning and prosecutor review workflows.
+DEMS addresses these challenges through:
 
-This project is being developed as an undergraduate Computer Security and Forensics project.
+- Centralized evidence registration and storage.
+- SHA-256 cryptographic hashing for evidence integrity.
+- Hash-linked chain-of-custody records.
+- Role-based access control.
+- Forensic examination and findings management.
+- Audit logging of important system activities.
+- Blockchain-backed evidence registration and selected custody events.
+- Report generation and management.
+- Prosecutor review and Section 106B certificate support.
 
-## The Problem
-
-Digital evidence is increasingly important in criminal investigations and corporate security incidents. However, managing digital evidence presents several challenges:
-
-- Maintaining evidence integrity throughout an investigation.
-- Recording every transfer and access to evidence.
-- Preventing unauthorized or undocumented modifications.
-- Documenting forensic examination procedures and findings.
-- Maintaining accountability between investigators, examiners and prosecutors.
-- Preparing consistent documentation for legal proceedings.
-
-DEMS aims to address these challenges through a centralized and structured digital evidence management workflow.
+The system uses SQLite for operational data storage while blockchain provides an additional layer of integrity verification and transaction traceability.
 
 ## Key Features
 
-### 1. Case and Evidence Management
-- Create and manage investigation cases.
-- Register digital evidence against cases.
-- Record evidence details and relevant metadata.
-- Associate evidence with responsible investigators.
+### 1. Evidence Management
 
-### 2. Evidence Integrity Verification
-- Generate SHA-256 cryptographic hashes.
-- Record evidence integrity information.
-- Verify evidence against its recorded hash.
-- Maintain integrity verification records.
+- Register digital evidence against investigation cases.
+- Assign unique evidence numbers.
+- Store evidence files within the system.
+- Calculate SHA-256 hashes during registration.
+- Retrieve and manage registered evidence records.
+- Maintain evidence metadata.
 
-### 3. Chain of Custody
-- Record evidence handling events.
-- Track evidence transfers and access.
+### 2. Chain of Custody
+
+- Record evidence collection, registration, access, transfer, analysis, integrity verification and archival activities.
+- Associate custody events with authenticated system users.
 - Maintain chronological custody records.
-- Use cryptographic hash linking to help detect unauthorized changes to custody records.
+- Link custody events using cryptographic hashes.
+- Maintain audit records of custody-related activities.
 
-### 4. Forensic Examination
-- Assign examinations to forensic examiners.
-- Record examination scope, objectives, methods, tools and procedures.
-- Document forensic findings.
-- Record examination completion.
+### 3. Forensic Examination
 
-### 5. Forensic Report Management
+- Support forensic examination workflows.
+- Record examination activities and findings.
+- Associate examination results with registered evidence.
+- Maintain records for subsequent reporting and review.
+
+### 4. Integrity Verification
+
+- Recalculate the SHA-256 hash of stored evidence.
+- Compare the calculated hash against the original registration hash.
+- Verify the evidence hash against its blockchain registration.
+- Identify potential evidence modification.
+- Produce a verification report showing local and blockchain verification results.
+
+### 5. Audit Logging
+
+- Record important user activities.
+- Associate audit events with users and relevant resources.
+- Record action descriptions and outcomes.
+- Support accountability and investigation traceability.
+
+### 6. Report Management
+
 - Generate forensic examination reports.
 - Maintain report versions.
-- Allow examiners to revise reports following prosecutor feedback.
-- Submit reports for prosecutor review.
+- Support prosecutor review.
+- Generate and verify Section 106B electronic evidence certificates.
 
-### 6. Prosecutor Review
-- Review submitted forensic reports.
-- Approve reports or request revisions.
-- Maintain review history and feedback.
-- Track report approval and revision status.
-
-### 7. Court Documentation
-- Generate case evidence reports.
-- Compile evidence registers, custody history and forensic examination information.
-- Generate Section 106B electronic evidence certificate templates.
-- Include relevant evidence integrity and verification information.
-
-**Important:** Generated certificates are documentation templates. They do not independently establish legal admissibility or replace verification and signature by the responsible person required under the applicable law. The court determines admissibility and evidential weight.
-
-## System Workflow
-
-The system follows a structured investigation workflow:
-
-1. **Investigator:** Creates a case and registers digital evidence.
-2. **Evidence Management:** Records evidence metadata, cryptographic hashes and custody events.
-3. **Forensic Examiner:** Conducts examinations and documents findings.
-4. **Report Generation:** Creates and submits forensic reports.
-5. **Prosecutor:** Reviews reports, approves them or requests revisions.
-6. **Court Documentation:** Generates relevant evidence reports and certificate templates.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core application and backend logic |
-| Streamlit | Web-based user interface |
-| SQLite | Relational database |
-| hashlib | Cryptographic hashing |
-| SQL | Database queries and management |
-| Git and GitHub | Version control and collaboration |
+---
 
 ## System Architecture
 
-DEMS uses a modular application structure that separates the user interface, backend operations, database management and evidence storage.
+DEMS follows a modular architecture in which the user interface, application logic, database and blockchain services have separate responsibilities.
 
 ```text
-DEMS
+                 DEMS USER
+                     |
+                     v
+             STREAMLIT FRONTEND
+                     |
+                     v
+              PYTHON BACKEND
+                     |
+       +-------------+-------------+
+       |             |             |
+       v             v             v
+  Evidence       Chain of       Forensic
+  Management     Custody        Examination
+       |             |             |
+       +-------------+-------------+
+                     |
+                     v
+                SQLITE DATABASE
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+    Audit Logging       Evidence Storage
+          |
+          |
+          v
+    BLOCKCHAIN SERVICE
+          |
+          v
+    WEB3.PY CONNECTION
+          |
+          v
+    SMART CONTRACT
+          |
+          v
+    LOCAL HARDHAT NETWORK
+```
+
+The blockchain service is maintained separately in `backend/blockchain_service.py`. Other backend modules interact with blockchain functionality through this service rather than implementing Web3 operations independently.
+
+SQLite remains the primary operational database. Blockchain is used as a complementary verification and traceability layer.
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Streamlit |
+| Backend | Python |
+| Database | SQLite |
+| Cryptographic hashing | SHA-256 |
+| Blockchain development | Solidity |
+| Smart contract environment | Hardhat |
+| Blockchain communication | Web3.py |
+| Contract interaction | Ethereum-compatible JSON-RPC |
+| Version control | Git and GitHub |
+
+---
+
+## User Roles
+
+The system implements role-based access control to restrict operations according to user responsibilities.
+
+| Role | General responsibilities |
+|---|---|
+| Administrator | User management and system administration |
+| Investigator | Case and evidence management |
+| Forensic Examiner | Evidence examination and analysis |
+| Prosecutor | Review of forensic reports and supporting evidence |
+| Auditor | Audit and accountability activities |
+
+Access to individual operations is controlled through the system's permission checks.
+
+---
+
+## Evidence Management Workflow
+
+The system supports the following general evidence lifecycle:
+
+1. **Evidence collection:** Digital evidence is obtained and prepared for registration.
+2. **Evidence registration:** Evidence is assigned a unique identifier and associated with an investigation case.
+3. **Hash generation:** A SHA-256 hash is calculated for the registered file.
+4. **Blockchain registration:** The evidence identifier and hash are submitted to the smart contract.
+5. **Chain-of-custody recording:** Evidence handling and access activities are documented.
+6. **Forensic examination:** Authorized examiners perform analysis and document findings.
+7. **Integrity verification:** The stored file is checked against its original hash and blockchain record.
+8. **Report generation:** Examination results are documented in forensic reports.
+9. **Prosecutor review:** Reports and supporting records can be reviewed for court preparation.
+10. **Court presentation:** Relevant reports and electronic evidence documentation can be prepared for presentation.
+
+---
+
+## Blockchain Integration
+
+The system includes an Ethereum-compatible smart contract implemented in Solidity.
+
+The integration is designed to provide an additional layer of integrity protection by recording selected evidence-related events on a blockchain.
+
+### Smart Contract Responsibilities
+
+The `EvidenceManagement.sol` contract supports:
+
+- Evidence registration.
+- Evidence hash verification.
+- Custody transfers.
+- Evidence access records.
+- Forensic analysis records.
+- Authorized-user management.
+- Retrieval of evidence registration information and custody history.
+
+### Blockchain Service
+
+The Python integration is centralized in:
+
+`backend/blockchain_service.py`
+
+This module provides functions for:
+
+- Establishing a connection to the blockchain network.
+- Loading the deployed contract and ABI.
+- Calculating evidence identifiers.
+- Converting SHA-256 hashes into `bytes32`.
+- Validating wallet addresses.
+- Registering evidence.
+- Verifying evidence hashes.
+- Recording access and forensic analysis events.
+- Transferring evidence custody.
+- Retrieving blockchain custody history.
+
+### Current Integration Status
+
+| Functionality | Status |
+|---|---|
+| Evidence registration | Integrated and tested |
+| Evidence access recording | Integrated and tested |
+| Forensic analysis recording | Integrated and tested |
+| Blockchain integrity verification | Integrated and tested |
+| Blockchain custody transfer | Service implemented; DEMS workflow integration pending |
+| User-to-wallet identity mapping | Pending |
+| On-chain verification event recording | Future enhancement |
+| Report hash registration | Future enhancement |
+
+### Important Design Consideration
+
+The system does not store evidence files directly on the blockchain.
+
+Instead, it stores evidence identifiers, cryptographic hashes and selected transaction records. The actual evidence files remain in the application's storage system.
+
+This avoids unnecessary blockchain storage while allowing evidence integrity to be checked against independently recorded hash values.
+
+---
+
+## Security and Integrity
+
+Several mechanisms are used to improve the security and reliability of evidence records.
+
+**SHA-256 hashing**
+
+Each registered evidence file receives a cryptographic hash. Subsequent verification can identify changes to the file.
+
+**Hash-linked custody records**
+
+Each custody event contains a reference to the previous event's hash. This creates a linked record structure that makes unauthorized changes detectable through hash verification.
+
+**Role-based access control**
+
+Users are restricted to operations permitted by their assigned roles.
+
+**Audit logging**
+
+Important operations are recorded to support accountability and traceability.
+
+**Blockchain verification**
+
+Evidence hashes are registered on-chain and can be checked against the hashes calculated from stored files.
+
+---
+
+## Project Structure
+
+The main application is organized into the following directories:
+
+```text
+D-E-M-S_prototype/
 │
 ├── app.py
 │
 ├── backend/
-│   ├── Database operations
-│   ├── Evidence management
-│   ├── Chain of custody
-│   ├── Forensic examinations
-│   ├── Forensic reports
-│   └── Section 106B documentation
+│   ├── auth.py
+│   ├── database.py
+│   ├── evidence.py
+│   ├── custody.py
+│   ├── integrity.py
+│   ├── audit.py
+│   └── blockchain_service.py
 │
 ├── database/
-│   ├── evidence.db
 │   ├── schema.sql
-│   └── migrations/
+│   └── evidence.db
+│
+├── blockchain/
+│   ├── contracts/
+│   │   └── EvidenceManagement.sol
+│   ├── scripts/
+│   │   └── deploy.js
+│   ├── artifacts/
+│   └── deployment.json
 │
 ├── storage/
-│   └── Evidence files
+│   └── [stored evidence files]
+│
+├── reports/
+│
+├── tests/
+│
+├── package.json
+├── package-lock.json
+└── hardhat.config.js
 ```
 
-*The directory structure above describes the project's main organizational areas; individual files and modules may evolve during development.*
+*Note: This represents the principal project components. Additional files and directories may exist in the repository.*
 
-## Security Considerations
-
-Security and accountability are central to the design of DEMS.
-
-The system incorporates:
-
-- **SHA-256 hashing:** Used to identify changes in digital evidence.
-- **Chain-of-custody records:** Maintain a history of evidence handling.
-- **Hash-linked custody events:** Help identify alterations to recorded custody history.
-- **Role-based access:** Distinguishes administrators, investigators, forensic examiners and reviewers.
-- **Audit logging:** Supports accountability by recording relevant system activities.
-- **Report versioning:** Maintains a history of forensic report revisions and reviews.
-
-Cryptographic hashes and hash-linked records provide integrity checks, but do not by themselves guarantee authenticity, prevent privileged database manipulation or replace secure access controls and independent verification.
+---
 
 ## Installation and Setup
 
 ### Prerequisites
 
-- Python 3
-- Git
-- pip
-- A Linux, Windows or macOS environment
+Install the following:
+
+- Python 3.10 or later.
+- Node.js and npm.
+- Git.
+- A compatible Linux, Windows or macOS environment.
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/OUTKASTS-BLOCK-EVIDENCE/DIGITAL-EVIDENCE-MANAGEMENT-SYSTEM.git
+git clone <YOUR_FORK_URL>
+cd D-E-M-S_prototype
 ```
 
-### 2. Enter the project directory
-
-```bash
-cd DIGITAL-EVIDENCE-MANAGEMENT-SYSTEM
-```
-
-### 3. Create a virtual environment
+### 2. Create a Python virtual environment
 
 ```bash
 python -m venv venv
@@ -169,76 +356,131 @@ Activate it on Linux:
 source venv/bin/activate
 ```
 
-On Windows:
+### 3. Install Python dependencies
 
-```powershell
-venv\Scripts\activate
-```
-
-### 4. Install dependencies
-
-If a `requirements.txt` file is available:
+If a `requirements.txt` file is present:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the application
+### 4. Install blockchain dependencies
+
+```bash
+npm install
+```
+
+### 5. Start the local blockchain
+
+In a separate terminal:
+
+```bash
+npx hardhat node
+```
+
+The local Hardhat network normally runs at:
+
+```text
+http://127.0.0.1:8545
+```
+
+### 6. Compile the smart contract
+
+```bash
+npx hardhat compile
+```
+
+### 7. Deploy the smart contract
+
+```bash
+npx hardhat run scripts/deploy.js --network localhost
+```
+
+The deployment script saves the contract address and deployment information in `blockchain/deployment.json`.
+
+**Important:** Starting a fresh Hardhat node resets its blockchain state. The contract must be redeployed, and previously registered blockchain records will no longer exist on that new local chain.
+
+### 8. Initialize the database
+
+With the Python virtual environment activated:
+
+```bash
+python -c "from backend.database import initialize_database; initialize_database()"
+```
+
+---
+
+## Running the Application
+
+With the virtual environment activated and the Hardhat node running:
 
 ```bash
 streamlit run app.py
 ```
 
-The application should open in your browser.
+Open the local URL provided by Streamlit, normally:
 
-*Note: Database initialization and migration requirements may depend on the current project version.*
+```text
+http://localhost:8501
+```
 
-## Legal and Evidential Context
+Keep the Hardhat node running while testing blockchain-dependent functionality.
 
-The project considers the Kenyan legal framework governing electronic evidence, particularly:
+---
 
-- Evidence Act (Cap. 80), Section 78A.
-- Evidence Act (Cap. 80), Sections 106A and 106B.
-- Computer Misuse and Cybercrimes Act, 2018.
+## Testing and Demonstration
 
-The system is intended to support evidence management and documentation. It does not guarantee that evidence or generated documentation will be admitted by a court.
+The system supports demonstrations of evidence integrity and blockchain-backed record keeping.
 
-## Project Status
+Suggested demonstration sequence:
 
-**Status: Under active development**
+1. Log in using an authorized DEMS account.
+2. Register a test evidence file.
+3. Confirm successful evidence registration.
+4. Check that the blockchain registration status is `CONFIRMED`.
+5. Record an evidence access event.
+6. Record a forensic analysis event.
+7. Open the integrity verification module and verify the evidence.
+8. Use the administrator-only Demo / Testing Tools page to simulate file tampering.
+9. Run integrity verification again and observe the compromised result.
+10. Restore the original test evidence.
+11. Verify the evidence again and confirm that integrity is restored.
 
-The project has implemented major parts of the evidence management and forensic reporting workflow, including:
+The Demo / Testing Tools page is intended for controlled demonstrations using designated test evidence. It should not be used to modify actual investigation evidence.
 
-- Case and evidence management.
-- SHA-256 evidence integrity checks.
-- Chain-of-custody recording and verification.
-- Forensic examination management.
-- Forensic findings and report generation.
-- Report revision and prosecutor review.
-- Case evidence report generation.
-- Section 106B certificate documentation.
+---
 
-Further development focuses on interface refinement, workflow testing, security improvements and overall system validation.
+## Current Limitations
+
+- The current blockchain development environment uses a local Hardhat network rather than a public or production blockchain.
+- The current development transaction flow uses unlocked Hardhat development accounts.
+- Blockchain transactions are not yet securely mapped to individual authenticated DEMS users.
+- Custody transfer functionality exists in the blockchain service but still requires integration with the application's custody workflow.
+- Some custody actions are recorded in SQLite but are not yet represented by the smart contract.
+- Blockchain state is lost when the local Hardhat node is restarted without persistent state.
+- Production deployment requires secure wallet management, transaction signing, access-control review and appropriate network configuration.
+
+The current blockchain implementation is a development and demonstration integration, not a production-ready deployment.
+
+---
 
 ## Future Improvements
 
-Potential areas for further development include:
+Potential improvements include:
 
-- Stronger authentication and session management.
-- More comprehensive access-control testing.
-- Secure evidence storage and backup mechanisms.
-- Expanded audit-log verification.
-- Automated testing and security testing.
-- Improved evidence search and filtering.
-- Additional forensic analysis integrations.
-- Further development of tamper-evident record storage.
+- Secure mapping of DEMS user identities to blockchain wallets.
+- Integration of blockchain custody transfers into the application.
+- On-chain recording of integrity verification events.
+- Registration of finalized forensic report hashes.
+- Deployment to a persistent blockchain network.
+- Automated integration and security testing.
+- Improved transaction monitoring and failure recovery.
+- Stronger key management and transaction authorization.
 
-## Contributors
+---
 
-Developed by the **OUTKASTS-BLOCK-EVIDENCE** project team as part of an undergraduate Computer Security and Forensics project.
+## Project Purpose
 
-## Disclaimer
+DEMS demonstrates how digital evidence management, forensic workflows, cryptographic integrity verification and blockchain technology can be combined to support more accountable and traceable digital investigations.
 
-This project is an academic prototype developed for educational and research purposes. It is not currently presented as a certified forensic platform or a production-ready law-enforcement system.
-
-Any real-world deployment would require additional security controls, operational validation, legal review and independent testing.
+The system is intended as an academic and technical demonstration of the application of software engineering, digital forensics, database management and blockchain technology to evidence management.
